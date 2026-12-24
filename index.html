@@ -125,6 +125,20 @@
         .replace(/"/g, "&quot;");
     }
 
+    function cleanHindiText(str) {
+      return String(str)
+        .replace(/\s+/g, " ")
+        .replace(/िप\s*ता/g, "पिता")
+        .replace(/प\s*ित/g, "पति")
+        .replace(/म\s*िह\s*ला/g, "महिला")
+        .replace(/पु\s*रु\s*ष/g, "पुरुष")
+        .replace(/मकान\s*सं\s*ख्\s*या/g, "मकान संख्या")
+        .replace(/फोटो\s*उपल\s*ब्ध\s*है/g, "फोटो उपलब्ध है")
+        .replace(/\bब्ध\s*है\b/g, "")
+        .replace(/\s+:/g, " :")
+        .trim();
+    }
+
     function updateSelectionUI() {
       const count = selectedIndices.size;
       selectedBadge.textContent = `${count} Selected`;
@@ -148,14 +162,14 @@
       fileFilter.disabled = loadedFiles.length === 0;
     }
 
-    // Sirf 1 voter/record block nikalta hai; dusra EPIC/ID aate hi stop kar deta hai
+    // Sirf 1 voter/record block nikalta hai; pichhle card ki lines aur agle EPIC par stop
     function extractFullDetailsBlock(pageObj, anchorItem) {
-      if (!anchorItem) return pageObj.text;
+      if (!anchorItem) return cleanHindiText(pageObj.text);
 
-      const colLeft = anchorItem.x - 170;
-      const colRight = anchorItem.x + Math.max(anchorItem.width, 120) + 170;
-      const yTop = anchorItem.y + 42;
-      const yBottom = anchorItem.y - 95;
+      const colLeft = anchorItem.x - 160;
+      const colRight = anchorItem.x + Math.max(anchorItem.width, 120) + 160;
+      const yTop = anchorItem.y + 18;
+      const yBottom = anchorItem.y - 115;
 
       const nearby = pageObj.items
         .filter(it => it.x >= colLeft && it.x <= colRight && it.y <= yTop && it.y >= yBottom)
@@ -183,7 +197,7 @@
       let seenAnchor = false;
 
       for (const lineItems of lines) {
-        const lineStr = lineItems.map(i => i.str.trim()).join(" ").trim();
+        const lineStr = cleanHindiText(lineItems.map(i => i.str.trim()).join(" "));
         if (!lineStr) continue;
 
         const hasAnchor = lineStr.includes(anchorText);
@@ -191,11 +205,12 @@
 
         if (hasAnchor) seenAnchor = true;
 
+        if (!seenAnchor && /^(आयु|लिंग|नाम|पिता|पति|मकान)/i.test(lineStr)) {
+          continue;
+        }
+
         if (epicMatch && !lineStr.includes(anchorText) && seenAnchor) {
           break;
-        }
-        if (epicMatch && !lineStr.includes(anchorText) && Math.abs(lineItems[0].y - anchorItem.y) > 25) {
-          continue;
         }
 
         filteredLines.push(lineStr);
@@ -356,7 +371,6 @@
       const fullCtx = fullCanvas.getContext("2d");
       await page.render({ canvasContext: fullCtx, viewport }).promise;
 
-      // Single card ke hisaab se tight crop
       let sx = 0, sy = 0, sw = fullCanvas.width, sh = Math.min(260, fullCanvas.height);
       if (match.bbox) {
         const [vx, vy] = viewport.convertToViewportPoint(match.bbox.x, match.bbox.y);
