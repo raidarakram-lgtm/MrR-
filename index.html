@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MrRजे - PDF Search Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
+  <div class="max-w-3xl mx-auto space-y-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-amber-400">MrRजे</h1>
+          <p class="text-xs text-slate-400">Fast PDF Search Engine — upload karein aur turant search karein.</p>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+          PDF Search
+        </span>
+      </div>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <input id="pdfInput" type="file" accept="application/pdf"
+          class="block w-full text-sm text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-amber-400 file:text-slate-950 file:font-semibold hover:file:bg-amber-300 cursor-pointer" />
+        <input id="searchInput" type="text" placeholder="Naam, number ya word likhein..." disabled
+          class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-400 disabled:opacity-50" />
+      </div>
+      <p id="status" class="text-xs text-slate-400 mt-2">Shuru karne ke liye PDF select karein.</p>
+    </div>
+
+    <div id="results" class="space-y-2"></div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    let pagesData = [];
+    const pdfInput = document.getElementById("pdfInput");
+    const searchInput = document.getElementById("searchInput");
+    const statusEl = document.getElementById("status");
+    const resultsEl = document.getElementById("results");
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    pdfInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      pagesData = [];
+      resultsEl.innerHTML = "";
+      searchInput.disabled = true;
+      statusEl.textContent = "PDF read ho rahi hai...";
+
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const text = content.items.map((item) => item.str).join(" ").replace(/\s+/g, " ").trim();
+        pagesData.push({ page: p, text });
+        statusEl.textContent = `Indexed: ${p} / ${pdf.numPages} pages`;
+      }
+
+      searchInput.disabled = false;
+      statusEl.textContent = `Taiyar hai (${pdf.numPages} pages). Ab search karein.`;
+      renderResults(searchInput.value.trim());
+    });
+
+    function renderResults(query) {
+      resultsEl.innerHTML = "";
+      if (!query) return;
+
+      const qLower = query.toLowerCase();
+      const regex = new RegExp(`(${escapeRegex(query)})`, "gi");
+      let matches = 0;
+
+      pagesData.forEach(({ page, text }) => {
+        if (!text.toLowerCase().includes(qLower)) return;
+        matches++;
+
+        const idx = text.toLowerCase().indexOf(qLower);
+        const snippet = text.slice(Math.max(0, idx - 90), Math.min(text.length, idx + 160));
+        const highlighted = snippet.replace(regex, `<mark class="bg-amber-400 text-slate-950 px-1 rounded">$1</mark>`);
+
+        const card = document.createElement("div");
+        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-3";
+        card.innerHTML = `
+          <div class="text-xs font-semibold text-amber-400 mb-1">Page ${page}</div>
+          <p class="text-sm text-slate-200 leading-relaxed">...${highlighted}...</p>
+        `;
+        resultsEl.appendChild(card);
+      });
+
+      statusEl.textContent = `${matches} page(s) mein "${query}" mila.`;
+    }
+
+    searchInput.addEventListener("input", (e) => renderResults(e.target.value.trim()));
+  </script>
+</body>
+</html>
