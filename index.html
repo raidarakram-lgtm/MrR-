@@ -14,7 +14,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 class="text-2xl font-extrabold tracking-tight text-amber-400">MrRजे</h1>
-          <p class="text-xs text-slate-400">15+ PDFs upload karein — jiska naam mile, uski poori details aur cropped block turant load karein.</p>
+          <p class="text-xs text-slate-400">15+ PDFs upload karein — jiska naam/EPIC mile, uski sirf 1 record details aur single-card crop load karein.</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="selectedBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
@@ -68,10 +68,9 @@
       <div id="fileList" class="flex flex-wrap gap-1.5"></div>
     </div>
 
-    <!-- Loaded Full Details Section -->
     <section id="loadedSection" class="hidden bg-slate-900 border border-amber-400/30 rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-amber-400">Loaded Full Details (Text + Cropped Box)</h2>
+        <h2 class="text-sm font-bold text-amber-400">Loaded Full Details (Single Record + Cropped Box)</h2>
         <button id="hideLoadedBtn" type="button" class="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">
           Hide
         </button>
@@ -85,6 +84,8 @@
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const EPIC_REGEX = /\b[A-Z]{2,4}\d{6,9}\b/;
 
     let indexedPages = []; // { fileName, page, text, items }
     let loadedFiles = [];
@@ -117,7 +118,7 @@
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -147,39 +148,60 @@
       fileFilter.disabled = loadedFiles.length === 0;
     }
 
-    // Us naam/item ke aas-paas ki sabhi lines (poori details) nikalta hai
+    // Sirf 1 voter/record block nikalta hai; dusra EPIC/ID aate hi stop kar deta hai
     function extractFullDetailsBlock(pageObj, anchorItem) {
       if (!anchorItem) return pageObj.text;
 
-      const xMin = anchorItem.x - 160;
-      const xMax = anchorItem.x + Math.max(anchorItem.width, 160) + 220;
-      const yMin = anchorItem.y - 120;
-      const yMax = anchorItem.y + 85;
+      const colLeft = anchorItem.x - 170;
+      const colRight = anchorItem.x + Math.max(anchorItem.width, 120) + 170;
+      const yTop = anchorItem.y + 42;
+      const yBottom = anchorItem.y - 95;
 
       const nearby = pageObj.items
-        .filter(it => it.x >= xMin && it.x <= xMax && it.y >= yMin && it.y <= yMax)
+        .filter(it => it.x >= colLeft && it.x <= colRight && it.y <= yTop && it.y >= yBottom)
         .sort((a, b) => {
-          if (Math.abs(b.y - a.y) > 7) return b.y - a.y; // upar se neeche
-          return a.x - b.x; // left se right
+          if (Math.abs(b.y - a.y) > 6) return b.y - a.y;
+          return a.x - b.x;
         });
 
       const lines = [];
-      let currentLine = [];
+      let cur = [];
       let lastY = null;
-
       for (const it of nearby) {
-        if (lastY === null || Math.abs(it.y - lastY) <= 7) {
-          currentLine.push(it.str.trim());
+        if (lastY === null || Math.abs(it.y - lastY) <= 6) {
+          cur.push(it);
         } else {
-          if (currentLine.length) lines.push(currentLine.join(" "));
-          currentLine = [it.str.trim()];
+          lines.push(cur);
+          cur = [it];
         }
         lastY = it.y;
       }
-      if (currentLine.length) lines.push(currentLine.join(" "));
+      if (cur.length) lines.push(cur);
 
-      const block = lines.join("\n").trim();
-      return block || pageObj.text;
+      const anchorText = anchorItem.str.trim();
+      const filteredLines = [];
+      let seenAnchor = false;
+
+      for (const lineItems of lines) {
+        const lineStr = lineItems.map(i => i.str.trim()).join(" ").trim();
+        if (!lineStr) continue;
+
+        const hasAnchor = lineStr.includes(anchorText);
+        const epicMatch = lineStr.match(EPIC_REGEX);
+
+        if (hasAnchor) seenAnchor = true;
+
+        if (epicMatch && !lineStr.includes(anchorText) && seenAnchor) {
+          break;
+        }
+        if (epicMatch && !lineStr.includes(anchorText) && Math.abs(lineItems[0].y - anchorItem.y) > 25) {
+          continue;
+        }
+
+        filteredLines.push(lineStr);
+      }
+
+      return filteredLines.join("\n").trim() || anchorText;
     }
 
     pdfInput.addEventListener("change", async (e) => {
@@ -253,27 +275,17 @@
       for (const pageObj of pool) {
         if (!pageObj.text.toLowerCase().includes(qLower)) continue;
 
-        const matchedItems = pageObj.items.filter(it => it.str.toLowerCase().includes(qLower));
-        if (matchedItems.length) {
-          for (const mItem of matchedItems) {
-            const fullDetails = extractFullDetailsBlock(pageObj, mItem);
-            currentMatches.push({
-              fileName: pageObj.fileName,
-              page: pageObj.page,
-              matchedText: mItem.str.trim(),
-              bbox: { x: mItem.x, y: mItem.y, width: mItem.width, height: mItem.height },
-              fullDetails,
-              fullPageText: pageObj.text,
-              query
-            });
-          }
-        } else {
+        const exactItems = pageObj.items.filter(it => it.str.toLowerCase().includes(qLower));
+        if (!exactItems.length) continue;
+
+        for (const mItem of exactItems) {
+          const fullDetails = extractFullDetailsBlock(pageObj, mItem);
           currentMatches.push({
             fileName: pageObj.fileName,
             page: pageObj.page,
-            matchedText: query,
-            bbox: null,
-            fullDetails: pageObj.text,
+            matchedText: mItem.str.trim(),
+            bbox: { x: mItem.x, y: mItem.y, width: mItem.width, height: mItem.height },
+            fullDetails,
             fullPageText: pageObj.text,
             query
           });
@@ -281,7 +293,7 @@
       }
 
       if (!currentMatches.length) {
-        statusEl.textContent = `"${query}" ke liye koi match nahi mila.`;
+        statusEl.textContent = `"${query}" ke liye koi exact match nahi mila.`;
         return;
       }
 
@@ -344,19 +356,19 @@
       const fullCtx = fullCanvas.getContext("2d");
       await page.render({ canvasContext: fullCtx, viewport }).promise;
 
-      // Bada box crop taaki naam ke saath poori details dikhein
-      let sx = 0, sy = 0, sw = fullCanvas.width, sh = Math.min(520, fullCanvas.height);
+      // Single card ke hisaab se tight crop
+      let sx = 0, sy = 0, sw = fullCanvas.width, sh = Math.min(260, fullCanvas.height);
       if (match.bbox) {
         const [vx, vy] = viewport.convertToViewportPoint(match.bbox.x, match.bbox.y);
-        const boxW = Math.max(match.bbox.width * scale, 220);
-        const padLeft = 220;
-        const padRight = 320;
-        const padTop = 140;
-        const padBottom = 220;
+        const factor = scale / 1.6;
+        const padLeft = 110 * factor;
+        const padRight = 140 * factor;
+        const padTop = 55 * factor;
+        const padBottom = 135 * factor;
 
         sx = Math.max(0, vx - padLeft);
         sy = Math.max(0, vy - padTop);
-        sw = Math.min(fullCanvas.width - sx, boxW + padLeft + padRight);
+        sw = Math.min(fullCanvas.width - sx, padLeft + padRight);
         sh = Math.min(fullCanvas.height - sy, padTop + padBottom);
       }
 
@@ -460,9 +472,9 @@
       if (loadBtn) {
         const match = currentMatches[Number(loadBtn.dataset.idx)];
         if (match) {
-          statusEl.textContent = `"${match.matchedText}" ki poori details load ho rahi hain...`;
+          statusEl.textContent = `"${match.matchedText}" ki details load ho rahi hain...`;
           await renderFullDetailsCard(match);
-          statusEl.textContent = `"${match.matchedText}" ki poori details load ho gayi.`;
+          statusEl.textContent = `"${match.matchedText}" ki details load ho gayi.`;
         }
         return;
       }
@@ -480,7 +492,7 @@
     loadSelectedBtn.addEventListener("click", async () => {
       const indices = [...selectedIndices].slice(0, 15);
       loadedDetailsGrid.innerHTML = "";
-      statusEl.textContent = `${indices.length} selected records ki poori details load ho rahi hain...`;
+      statusEl.textContent = `${indices.length} selected records load ho rahe hain...`;
       for (const idx of indices) {
         const match = currentMatches[idx];
         if (match) await renderFullDetailsCard(match);
