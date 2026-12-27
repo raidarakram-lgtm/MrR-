@@ -172,7 +172,9 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight brand-title leading-none">MrRजे <span class="text-xs font-semibold text-amber-300/80">v6</span></h1>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight brand-title leading-none">
+              MrRजे <span class="text-xs font-semibold text-amber-300/80">v6</span>
+            </h1>
             <p class="text-xs text-slate-400 mt-1">Turbo Multi-PDF Search — EPIC, Naam, Pita/Pati, Makaan No. sab instant.</p>
           </div>
         </div>
@@ -302,17 +304,40 @@
     const loadedDetailsGrid = document.getElementById("loadedDetailsGrid");
     const hideLoadedBtn = document.getElementById("hideLoadedBtn");
 
-    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const cleanHindiText = (s) => String(s).replace(/\s+/g, " ").replace(/िप\s*ता/g, "पिता").replace(/प\s*ित/g, "पति").replace(/म\s*िह\s*ला/g, "महिला").replace(/पु\s*रु\s*ष/g, "पुरुष").replace(/मकान\s*सं\s*ख्\s*या/g, "मकान संख्या").replace(/फोटो\s*उपल\s*ब्ध\s*है/g, "फोटो उपलब्ध है").replace(/\bब्ध\s*है\b/g, "").replace(/\s+:/g, " :").trim();
+    const escapeHtml = (s) =>
+      String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const cleanHindiText = (s) =>
+      String(s)
+        .replace(/\s+/g, " ")
+        .replace(/िप\s*ता/g, "पिता")
+        .replace(/प\s*ित/g, "पति")
+        .replace(/म\s*िह\s*ला/g, "महिला")
+        .replace(/पु\s*रु\s*ष/g, "पुरुष")
+        .replace(/मकान\s*सं\s*ख्\s*या/g, "मकान संख्या")
+        .replace(/फोटो\s*उपल\s*ब्ध\s*है/g, "फोटो उपलब्ध है")
+        .replace(/\bब्ध\s*है\b/g, "")
+        .replace(/\s+:/g, " :")
+        .trim();
+
     const normalizeForSearch = (s) => cleanHindiText(s).toLowerCase().replace(/\s+/g, " ").trim();
     const compactForSearch = (s) => normalizeForSearch(s).replace(/[\s:,\-./]/g, "");
 
     function parseCardFields(fullDetails) {
-      return fullDetails.split("\n").map(l => l.trim()).filter(Boolean).map(line => {
-        const i = line.indexOf(":");
-        return i > 0 && i < 28 ? { label: line.slice(0, i).trim(), value: line.slice(i + 1).trim() } : { label: "ID / Entry", value: line };
-      });
+      return fullDetails
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const i = line.indexOf(":");
+          return i > 0 && i < 28
+            ? { label: line.slice(0, i).trim(), value: line.slice(i + 1).trim() }
+            : { label: "ID / Entry", value: line };
+        });
     }
 
     function updateSelectionUI() {
@@ -323,23 +348,37 @@
 
     function updateFileUI() {
       fileCountBadge.textContent = `${loadedFiles.length} PDFs`;
-      fileListEl.innerHTML = loadedFiles.map(n => `<span class="text-[11px] px-2 py-0.5 rounded-md glass-pill text-slate-200 truncate max-w-[220px]">${escapeHtml(n)}</span>`).join("");
+      fileListEl.innerHTML = loadedFiles
+        .map((n) => `<span class="text-[11px] px-2 py-0.5 rounded-md glass-pill text-slate-200 truncate max-w-[220px]">${escapeHtml(n)}</span>`)
+        .join("");
       const cur = fileFilter.value;
-      fileFilter.innerHTML = `<option value="__ALL__">Sabhi PDFs (${loadedFiles.length})</option>` + loadedFiles.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
-      if ([...fileFilter.options].some(o => o.value === cur)) fileFilter.value = cur;
+      fileFilter.innerHTML =
+        `<option value="__ALL__">Sabhi PDFs (${loadedFiles.length})</option>` +
+        loadedFiles.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if ([...fileFilter.options].some((o) => o.value === cur)) fileFilter.value = cur;
       fileFilter.disabled = loadedFiles.length === 0;
     }
 
     function extractFullDetailsBlock(pageObj, anchorItem) {
       if (!anchorItem) return pageObj.cleanText;
       const nearby = pageObj.items
-        .filter(it => it.x >= anchorItem.x - 160 && it.x <= anchorItem.x + Math.max(anchorItem.width, 120) + 160 && it.y <= anchorItem.y + 18 && it.y >= anchorItem.y - 115)
-        .sort((a, b) => Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x);
+        .filter(
+          (it) =>
+            it.x >= anchorItem.x - 160 &&
+            it.x <= anchorItem.x + Math.max(anchorItem.width, 120) + 160 &&
+            it.y <= anchorItem.y + 18 &&
+            it.y >= anchorItem.y - 115
+        )
+        .sort((a, b) => (Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x));
       const lines = [];
-      let cur = [], lastY = null;
+      let cur = [],
+        lastY = null;
       for (const it of nearby) {
         if (lastY === null || Math.abs(it.y - lastY) <= 6) cur.push(it);
-        else { lines.push(cur); cur = [it]; }
+        else {
+          lines.push(cur);
+          cur = [it];
+        }
         lastY = it.y;
       }
       if (cur.length) lines.push(cur);
@@ -347,7 +386,7 @@
       const out = [];
       let seen = false;
       for (const lineItems of lines) {
-        const lineStr = cleanHindiText(lineItems.map(i => i.str.trim()).join(" "));
+        const lineStr = cleanHindiText(lineItems.map((i) => i.str.trim()).join(" "));
         if (!lineStr) continue;
         if (lineStr.includes(anchorText)) seen = true;
         if (!seen && /^(आयु|लिंग|नाम|पिता|पति|मकान)/i.test(lineStr)) continue;
@@ -374,12 +413,25 @@
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
             const content = await page.getTextContent();
-            const items = content.items.filter(it => it.str && it.str.trim()).map(it => ({
-              str: it.str, norm: normalizeForSearch(it.str),
-              x: it.transform[4], y: it.transform[5], width: it.width || 0, height: it.height || 12
-            }));
-            const cleanText = cleanHindiText(items.map(it => it.str).join(" "));
-            indexedPages.push({ fileName: file.name, page: p, cleanText, normText: normalizeForSearch(cleanText), compactText: compactForSearch(cleanText), items });
+            const items = content.items
+              .filter((it) => it.str && it.str.trim())
+              .map((it) => ({
+                str: it.str,
+                norm: normalizeForSearch(it.str),
+                x: it.transform[4],
+                y: it.transform[5],
+                width: it.width || 0,
+                height: it.height || 12
+              }));
+            const cleanText = cleanHindiText(items.map((it) => it.str).join(" "));
+            indexedPages.push({
+              fileName: file.name,
+              page: p,
+              cleanText,
+              normText: normalizeForSearch(cleanText),
+              compactText: compactForSearch(cleanText),
+              items
+            });
           }
           if (!loadedFiles.includes(file.name)) loadedFiles.push(file.name);
           updateFileUI();
@@ -401,17 +453,239 @@
       updateSelectionUI();
       selectAllBtn.disabled = true;
       clearSearchBtn.classList.toggle("hidden", !rawQuery);
-      if (!rawQuery) { speedBadge.classList.add("hidden"); return; }
+      if (!rawQuery) {
+        speedBadge.classList.add("hidden");
+        return;
+      }
 
       const normQ = normalizeForSearch(rawQuery);
       const compactQ = compactForSearch(rawQuery);
       const tokens = normQ.split(/\s+/).filter(Boolean);
-      const pool = fileFilter.value === "__ALL__" ? indexedPages : indexedPages.filter(x => x.fileName === fileFilter.value);
+      const pool = fileFilter.value === "__ALL__" ? indexedPages : indexedPages.filter((x) => x.fileName === fileFilter.value);
       const seen = new Set();
 
       for (const pageObj of pool) {
         if (searchMode === "exact" && !pageObj.normText.includes(normQ) && !pageObj.compactText.includes(compactQ)) continue;
-        if (searchMode === "epic" && !pageObj.items.some(it => EPIC_REGEX.test(it.str) && it.norm.includes(normQ))) continue;
-        if (searchMode === "smart" && !tokens.every(t => pageObj.normText.includes(t) || pageObj.compactText.includes(compactForSearch(t)))) continue;
+        if (searchMode === "epic" && !pageObj.items.some((it) => EPIC_REGEX.test(it.str) && it.norm.includes(normQ))) continue;
+        if (searchMode === "smart" && !tokens.every((t) => pageObj.normText.includes(t) || pageObj.compactText.includes(compactForSearch(t)))) continue;
 
-        const candidates = pageObj.items.filter(it => searchMode === "epic" ? (EPIC_REGEX.test(it.str) && it.norm.includes(normQ)) : it.norm.includes(normQ || tokens
+        const candidates = pageObj.items.filter((it) =>
+          searchMode === "epic" ? EPIC_REGEX.test(it.str) && it.norm.includes(normQ) : it.norm.includes(normQ || tokens[0])
+        );
+        for (const mItem of candidates) {
+          const fullDetails = extractFullDetailsBlock(pageObj, mItem);
+          const epic = (fullDetails.match(EPIC_REGEX) || [""])[0];
+          const key = `${pageObj.fileName}|${pageObj.page}|${epic || mItem.norm}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          currentMatches.push({
+            fileName: pageObj.fileName,
+            page: pageObj.page,
+            matchedText: epic || mItem.str.trim(),
+            bbox: { x: mItem.x, y: mItem.y, width: mItem.width, height: mItem.height },
+            fullDetails
+          });
+        }
+      }
+
+      const elapsed = Math.max(1, Math.round(performance.now() - t0));
+      speedBadge.textContent = `${elapsed} ms`;
+      speedBadge.classList.remove("hidden");
+      if (!currentMatches.length) {
+        statusEl.textContent = `"${rawQuery}" ke liye koi match nahi mila.`;
+        return;
+      }
+
+      selectAllBtn.disabled = false;
+      currentMatches.slice(0, 200).forEach((m, idx) => {
+        const card = document.createElement("div");
+        card.className = "app-panel rounded-xl p-3 space-y-2";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs font-semibold text-amber-400 cursor-pointer">
+              <input type="checkbox" data-idx="${idx}" class="match-check accent-amber-400 w-4 h-4" />
+              <span class="text-slate-100">${escapeHtml(m.matchedText)}</span>
+              <span class="text-slate-400 font-normal">• ${escapeHtml(m.fileName)} • Page ${m.page}</span>
+            </label>
+            <div class="flex gap-1.5">
+              <button type="button" data-idx="${idx}" class="load-details-btn text-[11px] px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">Load Card</button>
+              <button type="button" data-copy="${encodeURIComponent(`${m.matchedText}\n${m.fullDetails}`)}" class="copy-btn text-[11px] px-2 py-0.5 rounded glass-pill">Copy</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 pl-6">${escapeHtml(m.fullDetails.replace(/\n/g, " | ").slice(0, 240))}</p>
+        `;
+        resultsEl.appendChild(card);
+      });
+      statusEl.textContent = `${currentMatches.length} record(s) in ${elapsed}ms.`;
+    }
+
+    async function renderFullDetailsCard(match) {
+      const pdf = pdfDocCache.get(match.fileName);
+      if (!pdf) return;
+      loadedSection.classList.remove("hidden");
+      const page = await pdf.getPage(match.page);
+      const viewport = page.getViewport({ scale: 1.6 });
+      const fullCanvas = document.createElement("canvas");
+      fullCanvas.width = viewport.width;
+      fullCanvas.height = viewport.height;
+      await page.render({ canvasContext: fullCanvas.getContext("2d"), viewport }).promise;
+
+      const [vx, vy] = viewport.convertToViewportPoint(match.bbox.x, match.bbox.y);
+      const sx = Math.max(0, vx - 110),
+        sy = Math.max(0, vy - 55);
+      const sw = Math.min(fullCanvas.width - sx, 250),
+        sh = Math.min(fullCanvas.height - sy, 190);
+      const cropCanvas = document.createElement("canvas");
+      cropCanvas.width = Math.max(1, sw);
+      cropCanvas.height = Math.max(1, sh);
+      cropCanvas.getContext("2d").drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, cropCanvas.width, cropCanvas.height);
+      cropCanvas.className = "w-full rounded-xl bg-white border border-white/25";
+
+      const fieldsHtml = parseCardFields(match.fullDetails)
+        .map(
+          (f) => `
+          <div class="flex justify-between gap-2 py-1.5 border-b border-white/10 last:border-b-0 text-xs">
+            <span class="text-slate-300/80">${escapeHtml(f.label)}</span>
+            <span class="text-white font-semibold text-right">${escapeHtml(f.value)}</span>
+          </div>`
+        )
+        .join("");
+
+      const card = document.createElement("div");
+      card.className = "id-card rounded-3xl overflow-hidden flex flex-col justify-between";
+      card.innerHTML = `
+        <div class="px-4 py-2.5 bg-white/10 border-b border-white/15 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase text-amber-300 font-bold">Liquid Glass Card</div>
+            <div class="text-sm font-black text-white">${escapeHtml(match.matchedText)}</div>
+          </div>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full glass-pill text-amber-200">Page ${match.page}</span>
+        </div>
+        <div class="p-3.5 space-y-3">
+          <div class="glass-pill rounded-2xl px-3.5 py-1.5">${fieldsHtml}</div>
+          <div class="crop-slot"></div>
+        </div>
+        <div class="px-3.5 py-2.5 bg-black/35 border-t border-white/10 flex items-center justify-between gap-2">
+          <span class="text-[10px] text-slate-300/80 truncate">${escapeHtml(match.fileName)}</span>
+          <button type="button" class="save-png text-[11px] px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">Save PNG</button>
+        </div>
+      `;
+      card.querySelector(".crop-slot").appendChild(cropCanvas);
+      card.querySelector(".save-png").onclick = () => {
+        const a = document.createElement("a");
+        a.href = cropCanvas.toDataURL("image/png");
+        a.download = `MrRजे_${match.matchedText}_p${match.page}.png`;
+        a.click();
+      };
+      loadedDetailsGrid.prepend(card);
+    }
+
+    document.querySelectorAll(".mode-chip").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        searchMode = btn.dataset.mode;
+        renderResults(searchInput.value.trim());
+      })
+    );
+    document.querySelectorAll(".quick-q").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        if (searchInput.disabled) return;
+        searchInput.value = btn.dataset.q;
+        renderResults(searchInput.value.trim());
+      })
+    );
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderResults("");
+    });
+    selectAllBtn.addEventListener("click", () => {
+      const checks = [...resultsEl.querySelectorAll(".match-check")];
+      const all = checks.length && checks.every((c) => c.checked);
+      selectedIndices.clear();
+      checks.forEach((c) => {
+        c.checked = !all;
+        if (!all) selectedIndices.add(Number(c.dataset.idx));
+      });
+      updateSelectionUI();
+    });
+    resultsEl.addEventListener("change", (e) => {
+      const cb = e.target.closest(".match-check");
+      if (!cb) return;
+      const idx = Number(cb.dataset.idx);
+      cb.checked ? selectedIndices.add(idx) : selectedIndices.delete(idx);
+      updateSelectionUI();
+    });
+    resultsEl.addEventListener("click", async (e) => {
+      const loadBtn = e.target.closest(".load-details-btn");
+      if (loadBtn) {
+        await renderFullDetailsCard(currentMatches[Number(loadBtn.dataset.idx)]);
+        return;
+      }
+      const copyBtn = e.target.closest(".copy-btn");
+      if (copyBtn) {
+        await navigator.clipboard.writeText(decodeURIComponent(copyBtn.dataset.copy));
+        copyBtn.textContent = "Copied";
+      }
+    });
+    loadSelectedBtn.addEventListener("click", async () => {
+      loadedDetailsGrid.innerHTML = "";
+      for (const idx of [...selectedIndices].slice(0, 15)) await renderFullDetailsCard(currentMatches[idx]);
+    });
+    exportSelectedPdfBtn.addEventListener("click", async () => {
+      const { PDFDocument } = PDFLib;
+      const outPdf = await PDFDocument.create();
+      const seen = new Set();
+      for (const idx of selectedIndices) {
+        const m = currentMatches[idx];
+        const key = `${m.fileName}::${m.page}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const file = pdfFilesMap.get(m.fileName);
+        if (!file) continue;
+        const srcPdf = await PDFDocument.load(await file.arrayBuffer());
+        const [p] = await outPdf.copyPages(srcPdf, [m.page - 1]);
+        outPdf.addPage(p);
+      }
+      const blob = new Blob([await outPdf.save()], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "MrRजे_selected.pdf";
+      a.click();
+    });
+    exportSelectedTxtBtn.addEventListener("click", () => {
+      const txt = [...selectedIndices]
+        .map((i) => `${currentMatches[i].matchedText}\n${currentMatches[i].fullDetails}`)
+        .join("\n\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+      a.download = "MrRजे.txt";
+      a.click();
+    });
+    hideLoadedBtn.addEventListener("click", () => loadedSection.classList.add("hidden"));
+    searchInput.addEventListener("input", (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderResults(e.target.value.trim()), 120);
+    });
+    fileFilter.addEventListener("change", () => renderResults(searchInput.value.trim()));
+    clearBtn.addEventListener("click", () => {
+      indexedPages = [];
+      loadedFiles = [];
+      pdfFilesMap.clear();
+      pdfDocCache.clear();
+      currentMatches = [];
+      selectedIndices.clear();
+      pdfInput.value = "";
+      fileLabelText.textContent = "No PDF selected";
+      searchInput.value = "";
+      searchInput.disabled = true;
+      resultsEl.innerHTML = "";
+      loadedDetailsGrid.innerHTML = "";
+      loadedSection.classList.add("hidden");
+      updateSelectionUI();
+      updateFileUI();
+      statusEl.textContent = "Sab clear ho gaya.";
+    });
+  </script>
+</body>
+</html>
