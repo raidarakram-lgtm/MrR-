@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MrRजे - Multi-PDF Full Details Search</title>
+  <title>MrRजे v6 - Liquid Glass Multi-PDF Search</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fbbf24" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -12,8 +12,8 @@
   <style>
     body {
       background:
-        radial-gradient(circle at 15% 10%, rgba(251, 191, 36, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.10), transparent 35%),
+        radial-gradient(circle at 15% 10%, rgba(251, 191, 36, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
         #050811;
       overflow-x: hidden;
     }
@@ -28,7 +28,7 @@
       justify-content: center;
       gap: 14px;
       background: radial-gradient(circle at center, #111827 0%, #050811 75%);
-      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
     }
     #splashScreen.hide {
       opacity: 0;
@@ -38,8 +38,8 @@
     }
 
     .orbit-ring {
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       border-radius: 9999px;
       border: 3px solid transparent;
       border-top-color: #fbbf24;
@@ -47,81 +47,76 @@
       display: grid;
       place-items: center;
       animation: spinRing 1.1s linear infinite;
-      box-shadow: 0 0 32px rgba(251, 191, 36, 0.28);
     }
     .orbit-core {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 9999px;
       background: linear-gradient(135deg, #fbbf24, #d97706);
       color: #090d16;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       display: grid;
       place-items: center;
-      animation: spinRing 1.1s linear infinite reverse, beatScale 1.4s ease-in-out infinite;
+      animation: spinRing 1.1s linear infinite reverse;
     }
 
     .logo-badge {
-      position: relative;
-      width: 52px;
-      height: 52px;
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
       border-radius: 16px;
       background: linear-gradient(145deg, #fbbf24, #b45309);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      color: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
       animation: floatLogo 2.6s ease-in-out infinite;
-    }
-    .logo-badge::after {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: 18px;
-      border: 2px solid rgba(251, 191, 36, 0.55);
-      animation: ringPulse 2s ease-out infinite;
     }
 
     .brand-title {
       color: #fde68a;
-      text-shadow: 0 0 14px rgba(251, 191, 36, 0.55), 0 0 30px rgba(217, 119, 6, 0.35);
-      animation: titleFloat 2.6s ease-in-out infinite;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
     }
 
     .app-panel {
-      position: relative;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.8), 0 0 28px -10px rgba(251, 191, 36, 0.22);
-      animation: panelEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.85);
+      animation: panelEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .btn-sheen {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    .id-card {
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(15, 23, 42, 0.72) 40%,
+        rgba(5, 8, 17, 0.9) 100%
+      );
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .btn-sheen::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 65%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
-      transform: skewX(-22deg);
-      animation: sheenSweep 3.2s ease-in-out infinite;
-    }
-    .btn-sheen:hover:not(:disabled) {
-      transform: translateY(-1px) scale(1.02);
-      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.3);
-    }
-    .btn-sheen:active:not(:disabled) {
-      transform: scale(0.95);
+    .id-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.55);
     }
 
-    .card-anim {
-      animation: cardSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .mode-chip.active {
+      background: #fbbf24;
+      color: #090d16;
+      border-color: #fbbf24;
     }
 
     .scan-track {
@@ -144,33 +139,13 @@
     }
 
     @keyframes spinRing { to { transform: rotate(360deg); } }
-    @keyframes beatScale {
-      0%, 100% { transform: rotate(-360deg) scale(1); }
-      50% { transform: rotate(-360deg) scale(1.08); }
-    }
     @keyframes floatLogo {
-      0%, 100% { transform: translateY(0px) rotate(-1deg); }
-      50% { transform: translateY(-4px) rotate(2deg); }
-    }
-    @keyframes ringPulse {
-      0% { transform: scale(0.95); opacity: 0.85; }
-      100% { transform: scale(1.24); opacity: 0; }
-    }
-    @keyframes titleFloat {
-      0%, 100% { transform: translateX(0px); }
-      50% { transform: translateX(3px); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
     }
     @keyframes panelEnter {
-      from { opacity: 0; transform: translateY(22px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes sheenSweep {
-      0%, 65% { left: -120%; }
-      100% { left: 160%; }
-    }
-    @keyframes cardSlide {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes scanSlide {
       0% { transform: translateX(-110%); }
@@ -179,48 +154,41 @@
     }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen p-4">
+<body class="text-slate-100 min-h-screen p-3 sm:p-4">
   <div id="splashScreen" onclick="this.classList.add('hide')">
-    <div class="orbit-ring">
-      <div class="orbit-core">RJ</div>
-    </div>
-    <div class="text-3xl font-black tracking-wide text-amber-300">MrRजे</div>
-    <div class="text-xs text-slate-400">PDF Search Engine loading... (tap to skip)</div>
+    <div class="orbit-ring"><div class="orbit-core">RJ</div></div>
+    <div class="text-3xl font-black text-amber-300">MrRजे</div>
+    <div class="text-xs text-slate-400">v6 Engine loading... (tap to skip)</div>
   </div>
 
   <div class="max-w-5xl mx-auto space-y-4">
     <div class="app-panel rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="logo-badge text-slate-950 font-black text-lg select-none">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="logo-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </div>
-          <div>
-            <h1 class="text-3xl font-black tracking-tight brand-title leading-none">MrRजे</h1>
-            <p class="text-xs text-slate-400 mt-1">15+ PDFs upload karein — jiska naam/EPIC mile, uski sirf 1 record details aur single-card crop load karein.</p>
+          <div class="min-w-0">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight brand-title leading-none">MrRजे <span class="text-xs font-semibold text-amber-300/80">v6</span></h1>
+            <p class="text-xs text-slate-400 mt-1">Turbo Multi-PDF Search — EPIC, Naam, Pita/Pati, Makaan No. sab instant.</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="installBtn" type="button" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40">
             Install App
           </button>
-          <span id="selectedBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-            0 Selected
-          </span>
-          <span id="fileCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
-            0 PDFs
-          </span>
+          <span id="speedBadge" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">0 ms</span>
+          <span id="selectedBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">0 Selected</span>
+          <span id="fileCountBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">0 PDFs</span>
         </div>
       </div>
 
-      <div class="grid gap-3 md:grid-cols-3">
-        <label class="btn-sheen flex items-center gap-2.5 w-full rounded-xl bg-slate-800/90 border border-slate-700 hover:border-amber-400/70 px-3 py-1.5 cursor-pointer overflow-hidden">
-          <span class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">
-            Choose Files
-          </span>
+      <div class="grid gap-2.5 md:grid-cols-3">
+        <label class="flex items-center gap-2.5 w-full rounded-xl bg-slate-800/90 border border-slate-700 hover:border-amber-400/70 px-3 py-2 cursor-pointer overflow-hidden">
+          <span class="shrink-0 px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">Choose Files</span>
           <span id="fileLabelText" class="text-xs text-slate-300 truncate">No PDF selected</span>
           <input id="pdfInput" type="file" accept="application/pdf" multiple class="hidden" />
         </label>
@@ -230,37 +198,38 @@
           <option value="__ALL__">Sabhi PDFs mein search</option>
         </select>
 
-        <input id="searchInput" type="text" placeholder="Naam, EPIC/ID, ya number..." disabled
-          class="w-full rounded-xl bg-slate-800/90 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-amber-400 disabled:opacity-50" />
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Naam, EPIC, Makaan No., ya 2 word..." disabled
+            class="w-full rounded-xl bg-slate-800/90 border border-slate-700 pl-3 pr-9 py-2 text-sm focus:outline-none focus:border-amber-400 disabled:opacity-50" />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-base font-bold px-1.5">×</button>
+        </div>
       </div>
 
-      <div class="scan-track">
-        <div id="scanBar" class="scan-bar"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+          <span class="text-slate-400 mr-1">Mode:</span>
+          <button type="button" data-mode="smart" class="mode-chip active px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700">Smart</button>
+          <button type="button" data-mode="exact" class="mode-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700">Exact</button>
+          <button type="button" data-mode="epic" class="mode-chip px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700">EPIC Only</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <button type="button" class="quick-q px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700" data-q="XUK">XUK...</button>
+          <button type="button" class="quick-q px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700" data-q="मकान संख्या">मकान संख्या</button>
+          <button type="button" class="quick-q px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700" data-q="महिला">महिला</button>
+          <button type="button" class="quick-q px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700" data-q="पुरुष">पुरुष</button>
+        </div>
       </div>
+
+      <div class="scan-track"><div id="scanBar" class="scan-bar"></div></div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p id="status" class="text-xs text-slate-300">Shuru karne ke liye 15 ya usse zyada PDFs select karein.</p>
         <div class="flex flex-wrap gap-1.5">
-          <button id="selectAllBtn" type="button" disabled
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 disabled:opacity-40 transition">
-            Select All
-          </button>
-          <button id="loadSelectedBtn" type="button" disabled
-            class="btn-sheen px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 disabled:opacity-40 transition">
-            Load Selected Full Details
-          </button>
-          <button id="exportSelectedPdfBtn" type="button" disabled
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 hover:bg-indigo-500/30 disabled:opacity-40 transition">
-            Export Selected PDF
-          </button>
-          <button id="exportSelectedTxtBtn" type="button" disabled
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 disabled:opacity-40 transition">
-            Export Full Details TXT
-          </button>
-          <button id="clearBtn" type="button"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-200 border border-rose-500/30 hover:bg-rose-500/25 transition">
-            Clear All
-          </button>
+          <button id="selectAllBtn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 disabled:opacity-40">Select All</button>
+          <button id="loadSelectedBtn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 disabled:opacity-40">Load Selected Cards</button>
+          <button id="exportSelectedPdfBtn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 disabled:opacity-40">Export PDF</button>
+          <button id="exportSelectedTxtBtn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 disabled:opacity-40">Export TXT</button>
+          <button id="clearBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-200 border border-rose-500/30">Clear All</button>
         </div>
       </div>
 
@@ -269,24 +238,18 @@
 
     <section id="loadedSection" class="hidden app-panel rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-amber-400">Loaded Full Details (Single Record + Cropped Box)</h2>
-        <button id="hideLoadedBtn" type="button" class="text-xs px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">
-          Hide
-        </button>
+        <h2 class="text-sm font-bold text-amber-400">Loaded Liquid Glass Cards</h2>
+        <button id="hideLoadedBtn" type="button" class="text-xs px-2.5 py-1 rounded glass-pill text-slate-200">Hide</button>
       </div>
-      <div id="loadedDetailsGrid" class="space-y-4"></div>
+      <div id="loadedDetailsGrid" class="grid gap-4 sm:grid-cols-2"></div>
     </section>
 
     <div id="results" class="space-y-2"></div>
   </div>
 
   <script>
-    setTimeout(() => {
-      const sp = document.getElementById("splashScreen");
-      if (sp) sp.classList.add("hide");
-    }, 1250);
+    setTimeout(() => document.getElementById("splashScreen")?.classList.add("hide"), 1000);
 
-    // PWA Service Worker & Install Prompt
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
@@ -309,510 +272,146 @@
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
     const EPIC_REGEX = /\b[A-Z]{2,4}\d{6,9}\b/;
-
     let indexedPages = [];
     let loadedFiles = [];
     const pdfFilesMap = new Map();
     const pdfDocCache = new Map();
     let currentMatches = [];
     const selectedIndices = new Set();
+    let searchMode = "smart";
+    let searchTimer = null;
 
     const pdfInput = document.getElementById("pdfInput");
     const fileLabelText = document.getElementById("fileLabelText");
     const fileFilter = document.getElementById("fileFilter");
     const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
     const statusEl = document.getElementById("status");
+    const speedBadge = document.getElementById("speedBadge");
     const scanBar = document.getElementById("scanBar");
     const resultsEl = document.getElementById("results");
     const fileListEl = document.getElementById("fileList");
     const fileCountBadge = document.getElementById("fileCountBadge");
     const selectedBadge = document.getElementById("selectedBadge");
-
     const selectAllBtn = document.getElementById("selectAllBtn");
     const loadSelectedBtn = document.getElementById("loadSelectedBtn");
     const exportSelectedPdfBtn = document.getElementById("exportSelectedPdfBtn");
     const exportSelectedTxtBtn = document.getElementById("exportSelectedTxtBtn");
     const clearBtn = document.getElementById("clearBtn");
-
     const loadedSection = document.getElementById("loadedSection");
     const loadedDetailsGrid = document.getElementById("loadedDetailsGrid");
     const hideLoadedBtn = document.getElementById("hideLoadedBtn");
 
-    function escapeRegex(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    }
+    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapeHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const cleanHindiText = (s) => String(s).replace(/\s+/g, " ").replace(/िप\s*ता/g, "पिता").replace(/प\s*ित/g, "पति").replace(/म\s*िह\s*ला/g, "महिला").replace(/पु\s*रु\s*ष/g, "पुरुष").replace(/मकान\s*सं\s*ख्\s*या/g, "मकान संख्या").replace(/फोटो\s*उपल\s*ब्ध\s*है/g, "फोटो उपलब्ध है").replace(/\bब्ध\s*है\b/g, "").replace(/\s+:/g, " :").trim();
+    const normalizeForSearch = (s) => cleanHindiText(s).toLowerCase().replace(/\s+/g, " ").trim();
+    const compactForSearch = (s) => normalizeForSearch(s).replace(/[\s:,\-./]/g, "");
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function cleanHindiText(str) {
-      return String(str)
-        .replace(/\s+/g, " ")
-        .replace(/िप\s*ता/g, "पिता")
-        .replace(/प\s*ित/g, "पति")
-        .replace(/म\s*िह\s*ला/g, "महिला")
-        .replace(/पु\s*रु\s*ष/g, "पुरुष")
-        .replace(/मकान\s*सं\s*ख्\s*या/g, "मकान संख्या")
-        .replace(/फोटो\s*उपल\s*ब्ध\s*है/g, "फोटो उपलब्ध है")
-        .replace(/\bब्ध\s*है\b/g, "")
-        .replace(/\s+:/g, " :")
-        .trim();
+    function parseCardFields(fullDetails) {
+      return fullDetails.split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+        const i = line.indexOf(":");
+        return i > 0 && i < 28 ? { label: line.slice(0, i).trim(), value: line.slice(i + 1).trim() } : { label: "ID / Entry", value: line };
+      });
     }
 
     function updateSelectionUI() {
-      const count = selectedIndices.size;
-      selectedBadge.textContent = `${count} Selected`;
-      loadSelectedBtn.disabled = count === 0;
-      exportSelectedPdfBtn.disabled = count === 0;
-      exportSelectedTxtBtn.disabled = count === 0;
+      const c = selectedIndices.size;
+      selectedBadge.textContent = `${c} Selected`;
+      loadSelectedBtn.disabled = exportSelectedPdfBtn.disabled = exportSelectedTxtBtn.disabled = c === 0;
     }
 
     function updateFileUI() {
       fileCountBadge.textContent = `${loadedFiles.length} PDFs`;
-      fileListEl.innerHTML = loadedFiles
-        .map(name => `<span class="card-anim text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 truncate max-w-[220px]" title="${escapeHtml(name)}">${escapeHtml(name)}</span>`)
-        .join("");
-
-      const currentVal = fileFilter.value;
-      fileFilter.innerHTML = `<option value="__ALL__">Sabhi PDFs (${loadedFiles.length})</option>` +
-        loadedFiles.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
-      if ([...fileFilter.options].some(o => o.value === currentVal)) {
-        fileFilter.value = currentVal;
-      }
+      fileListEl.innerHTML = loadedFiles.map(n => `<span class="text-[11px] px-2 py-0.5 rounded-md glass-pill text-slate-200 truncate max-w-[220px]">${escapeHtml(n)}</span>`).join("");
+      const cur = fileFilter.value;
+      fileFilter.innerHTML = `<option value="__ALL__">Sabhi PDFs (${loadedFiles.length})</option>` + loadedFiles.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if ([...fileFilter.options].some(o => o.value === cur)) fileFilter.value = cur;
       fileFilter.disabled = loadedFiles.length === 0;
     }
 
     function extractFullDetailsBlock(pageObj, anchorItem) {
-      if (!anchorItem) return cleanHindiText(pageObj.text);
-
-      const colLeft = anchorItem.x - 160;
-      const colRight = anchorItem.x + Math.max(anchorItem.width, 120) + 160;
-      const yTop = anchorItem.y + 18;
-      const yBottom = anchorItem.y - 115;
-
+      if (!anchorItem) return pageObj.cleanText;
       const nearby = pageObj.items
-        .filter(it => it.x >= colLeft && it.x <= colRight && it.y <= yTop && it.y >= yBottom)
-        .sort((a, b) => {
-          if (Math.abs(b.y - a.y) > 6) return b.y - a.y;
-          return a.x - b.x;
-        });
-
+        .filter(it => it.x >= anchorItem.x - 160 && it.x <= anchorItem.x + Math.max(anchorItem.width, 120) + 160 && it.y <= anchorItem.y + 18 && it.y >= anchorItem.y - 115)
+        .sort((a, b) => Math.abs(b.y - a.y) > 6 ? b.y - a.y : a.x - b.x);
       const lines = [];
-      let cur = [];
-      let lastY = null;
+      let cur = [], lastY = null;
       for (const it of nearby) {
-        if (lastY === null || Math.abs(it.y - lastY) <= 6) {
-          cur.push(it);
-        } else {
-          lines.push(cur);
-          cur = [it];
-        }
+        if (lastY === null || Math.abs(it.y - lastY) <= 6) cur.push(it);
+        else { lines.push(cur); cur = [it]; }
         lastY = it.y;
       }
       if (cur.length) lines.push(cur);
-
       const anchorText = anchorItem.str.trim();
-      const filteredLines = [];
-      let seenAnchor = false;
-
+      const out = [];
+      let seen = false;
       for (const lineItems of lines) {
         const lineStr = cleanHindiText(lineItems.map(i => i.str.trim()).join(" "));
         if (!lineStr) continue;
-
-        const hasAnchor = lineStr.includes(anchorText);
-        const epicMatch = lineStr.match(EPIC_REGEX);
-
-        if (hasAnchor) seenAnchor = true;
-        if (!seenAnchor && /^(आयु|लिंग|नाम|पिता|पति|मकान)/i.test(lineStr)) continue;
-        if (epicMatch && !lineStr.includes(anchorText) && seenAnchor) break;
-
-        filteredLines.push(lineStr);
+        if (lineStr.includes(anchorText)) seen = true;
+        if (!seen && /^(आयु|लिंग|नाम|पिता|पति|मकान)/i.test(lineStr)) continue;
+        if (EPIC_REGEX.test(lineStr) && !lineStr.includes(anchorText) && seen) break;
+        out.push(lineStr);
       }
-
-      return filteredLines.join("\n").trim() || anchorText;
+      return out.join("\n").trim() || anchorText;
     }
 
     pdfInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-
       fileLabelText.textContent = files.length === 1 ? files[0].name : `${files.length} files selected`;
       searchInput.disabled = true;
       scanBar.classList.remove("done");
       resultsEl.innerHTML = "";
-
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         statusEl.textContent = `File ${i + 1}/${files.length}: "${file.name}" index ho rahi hai...`;
-
         try {
-          const buffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
-
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
           pdfFilesMap.set(file.name, file);
           pdfDocCache.set(file.name, pdf);
-
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
             const content = await page.getTextContent();
-            const items = content.items
-              .filter(it => it.str && it.str.trim())
-              .map(it => ({
-                str: it.str,
-                x: it.transform[4],
-                y: it.transform[5],
-                width: it.width || 0,
-                height: it.height || 12
-              }));
-            const text = items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
-            indexedPages.push({ fileName: file.name, page: p, text, items });
-
-            if (p % 10 === 0 || p === pdf.numPages) {
-              statusEl.textContent = `File ${i + 1}/${files.length} (${file.name}): ${p}/${pdf.numPages} pages`;
-            }
+            const items = content.items.filter(it => it.str && it.str.trim()).map(it => ({
+              str: it.str, norm: normalizeForSearch(it.str),
+              x: it.transform[4], y: it.transform[5], width: it.width || 0, height: it.height || 12
+            }));
+            const cleanText = cleanHindiText(items.map(it => it.str).join(" "));
+            indexedPages.push({ fileName: file.name, page: p, cleanText, normText: normalizeForSearch(cleanText), compactText: compactForSearch(cleanText), items });
           }
-
           if (!loadedFiles.includes(file.name)) loadedFiles.push(file.name);
           updateFileUI();
         } catch (err) {
           console.error(err);
-          statusEl.textContent = `"${file.name}" read nahi ho saki.`;
         }
       }
-
       scanBar.classList.add("done");
       searchInput.disabled = indexedPages.length === 0;
-      statusEl.textContent = `Taiyar hai! ${loadedFiles.length} PDFs, ${indexedPages.length} total pages indexed.`;
+      statusEl.textContent = `Taiyar hai! ${loadedFiles.length} PDFs, ${indexedPages.length} pages indexed.`;
       renderResults(searchInput.value.trim());
     });
 
-    function renderResults(query) {
+    function renderResults(rawQuery) {
+      const t0 = performance.now();
       resultsEl.innerHTML = "";
       currentMatches = [];
       selectedIndices.clear();
       updateSelectionUI();
       selectAllBtn.disabled = true;
+      clearSearchBtn.classList.toggle("hidden", !rawQuery);
+      if (!rawQuery) { speedBadge.classList.add("hidden"); return; }
 
-      if (!query) return;
-
-      const selectedFile = fileFilter.value;
-      const qLower = query.toLowerCase();
-      const regex = new RegExp(`(${escapeRegex(query)})`, "gi");
-
-      const pool = selectedFile === "__ALL__"
-        ? indexedPages
-        : indexedPages.filter(item => item.fileName === selectedFile);
+      const normQ = normalizeForSearch(rawQuery);
+      const compactQ = compactForSearch(rawQuery);
+      const tokens = normQ.split(/\s+/).filter(Boolean);
+      const pool = fileFilter.value === "__ALL__" ? indexedPages : indexedPages.filter(x => x.fileName === fileFilter.value);
+      const seen = new Set();
 
       for (const pageObj of pool) {
-        if (!pageObj.text.toLowerCase().includes(qLower)) continue;
+        if (searchMode === "exact" && !pageObj.normText.includes(normQ) && !pageObj.compactText.includes(compactQ)) continue;
+        if (searchMode === "epic" && !pageObj.items.some(it => EPIC_REGEX.test(it.str) && it.norm.includes(normQ))) continue;
+        if (searchMode === "smart" && !tokens.every(t => pageObj.normText.includes(t) || pageObj.compactText.includes(compactForSearch(t)))) continue;
 
-        const exactItems = pageObj.items.filter(it => it.str.toLowerCase().includes(qLower));
-        if (!exactItems.length) continue;
-
-        for (const mItem of exactItems) {
-          const fullDetails = extractFullDetailsBlock(pageObj, mItem);
-          currentMatches.push({
-            fileName: pageObj.fileName,
-            page: pageObj.page,
-            matchedText: mItem.str.trim(),
-            bbox: { x: mItem.x, y: mItem.y, width: mItem.width, height: mItem.height },
-            fullDetails,
-            fullPageText: pageObj.text,
-            query
-          });
-        }
-      }
-
-      if (!currentMatches.length) {
-        statusEl.textContent = `"${query}" ke liye koi exact match nahi mila.`;
-        return;
-      }
-
-      selectAllBtn.disabled = false;
-      const shown = currentMatches.slice(0, 200);
-
-      shown.forEach((m, idx) => {
-        const preview = escapeHtml(m.fullDetails.replace(/\n/g, " | ").slice(0, 260))
-          .replace(regex, `<mark class="bg-amber-400 text-slate-950 px-1 rounded">$1</mark>`);
-
-        const shareText = encodeURIComponent(
-          `MrRजे Full Details:\nFile: ${m.fileName}\nPage: ${m.page}\n---\n${m.fullDetails}`
-        );
-
-        const card = document.createElement("div");
-        card.className = "card-anim bg-slate-900/95 border border-slate-800 hover:border-amber-400/50 rounded-xl p-3 space-y-2 transition";
-        card.style.animationDelay = `${Math.min(idx * 35, 300)}ms`;
-        card.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="flex items-center gap-2 text-xs font-semibold text-amber-400 cursor-pointer">
-              <input type="checkbox" data-idx="${idx}" class="match-check accent-amber-400 w-4 h-4 rounded" />
-              <span class="text-slate-100">${escapeHtml(m.matchedText)}</span>
-              <span class="text-slate-400 font-normal">• ${escapeHtml(m.fileName)} • Page ${m.page}</span>
-            </label>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-idx="${idx}"
-                class="load-details-btn btn-sheen text-[11px] px-2.5 py-0.5 rounded bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/30 font-semibold">
-                Load Full Details
-              </button>
-              <button type="button" data-copy="${encodeURIComponent(`File: ${m.fileName} (Page ${m.page})\n${m.fullDetails}`)}"
-                class="copy-btn text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-                Copy
-              </button>
-              <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener"
-                class="text-[11px] px-2 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30">
-                WhatsApp
-              </a>
-            </div>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed pl-6">${preview}${m.fullDetails.length > 260 ? "..." : ""}</p>
-        `;
-        resultsEl.appendChild(card);
-      });
-
-      const capNote = currentMatches.length > 200 ? " (top 200 matches dikh rahe hain)" : "";
-      statusEl.textContent = `${currentMatches.length} match(es) mile "${query}" ke liye${capNote}.`;
-    }
-
-    async function renderFullDetailsCard(match) {
-      const pdf = pdfDocCache.get(match.fileName);
-      if (!pdf) return;
-
-      loadedSection.classList.remove("hidden");
-      const page = await pdf.getPage(match.page);
-      const scale = 1.6;
-      const viewport = page.getViewport({ scale });
-
-      const fullCanvas = document.createElement("canvas");
-      fullCanvas.width = viewport.width;
-      fullCanvas.height = viewport.height;
-      await page.render({ canvasContext: fullCanvas.getContext("2d"), viewport }).promise;
-
-      let sx = 0, sy = 0, sw = fullCanvas.width, sh = Math.min(260, fullCanvas.height);
-      if (match.bbox) {
-        const [vx, vy] = viewport.convertToViewportPoint(match.bbox.x, match.bbox.y);
-        const factor = scale / 1.6;
-        const padLeft = 110 * factor;
-        const padRight = 140 * factor;
-        const padTop = 55 * factor;
-        const padBottom = 135 * factor;
-
-        sx = Math.max(0, vx - padLeft);
-        sy = Math.max(0, vy - padTop);
-        sw = Math.min(fullCanvas.width - sx, padLeft + padRight);
-        sh = Math.min(fullCanvas.height - sy, padTop + padBottom);
-      }
-
-      const cropCanvas = document.createElement("canvas");
-      cropCanvas.width = Math.max(1, Math.round(sw));
-      cropCanvas.height = Math.max(1, Math.round(sh));
-      cropCanvas.getContext("2d").drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, cropCanvas.width, cropCanvas.height);
-      cropCanvas.className = "w-full rounded-lg bg-white border border-slate-700";
-
-      const fullPageImg = document.createElement("img");
-      fullPageImg.src = fullCanvas.toDataURL("image/png");
-      fullPageImg.className = "hidden w-full rounded-lg bg-white border border-slate-700";
-
-      const wrapper = document.createElement("div");
-      wrapper.className = "card-anim bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-3";
-
-      const header = document.createElement("div");
-      header.className = "flex flex-wrap items-center justify-between gap-2 text-xs";
-      header.innerHTML = `
-        <span class="font-bold text-amber-300">
-          ${escapeHtml(match.matchedText)}
-          <span class="text-slate-400 font-normal">• ${escapeHtml(match.fileName)} • Page ${match.page}</span>
-        </span>
-      `;
-
-      const actions = document.createElement("div");
-      actions.className = "flex flex-wrap gap-1.5";
-
-      const toggleBtn = document.createElement("button");
-      toggleBtn.type = "button";
-      toggleBtn.className = "text-[11px] px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700";
-      toggleBtn.textContent = "Show Full Page";
-      toggleBtn.onclick = () => {
-        const showingFull = !fullPageImg.classList.contains("hidden");
-        fullPageImg.classList.toggle("hidden", showingFull);
-        cropCanvas.classList.toggle("hidden", !showingFull);
-        toggleBtn.textContent = showingFull ? "Show Full Page" : "Show Cropped Box";
-      };
-
-      const dlBtn = document.createElement("button");
-      dlBtn.type = "button";
-      dlBtn.className = "text-[11px] px-2.5 py-0.5 rounded bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/30";
-      dlBtn.textContent = "Save PNG";
-      dlBtn.onclick = () => {
-        const a = document.createElement("a");
-        const showingFull = !fullPageImg.classList.contains("hidden");
-        a.href = showingFull ? fullPageImg.src : cropCanvas.toDataURL("image/png");
-        a.download = `MrRजे_details_${match.matchedText.replace(/\s+/g, "_")}_p${match.page}.png`;
-        a.click();
-      };
-
-      actions.appendChild(toggleBtn);
-      actions.appendChild(dlBtn);
-      header.appendChild(actions);
-
-      const grid = document.createElement("div");
-      grid.className = "grid gap-3 lg:grid-cols-2";
-
-      const textBox = document.createElement("div");
-      textBox.className = "bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-2";
-      textBox.innerHTML = `
-        <div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-300">Extracted Full Details</div>
-        <pre class="text-xs text-slate-100 whitespace-pre-wrap leading-relaxed font-sans">${escapeHtml(match.fullDetails)}</pre>
-      `;
-
-      const imgBox = document.createElement("div");
-      imgBox.className = "space-y-1.5";
-      imgBox.appendChild(cropCanvas);
-      imgBox.appendChild(fullPageImg);
-
-      grid.appendChild(textBox);
-      grid.appendChild(imgBox);
-
-      wrapper.appendChild(header);
-      wrapper.appendChild(grid);
-      loadedDetailsGrid.prepend(wrapper);
-    }
-
-    selectAllBtn.addEventListener("click", () => {
-      const checks = [...resultsEl.querySelectorAll(".match-check")];
-      const allChecked = checks.length > 0 && checks.every(c => c.checked);
-      selectedIndices.clear();
-      checks.forEach(c => {
-        c.checked = !allChecked;
-        if (!allChecked) selectedIndices.add(Number(c.dataset.idx));
-      });
-      updateSelectionUI();
-    });
-
-    resultsEl.addEventListener("change", (e) => {
-      const cb = e.target.closest(".match-check");
-      if (!cb) return;
-      const idx = Number(cb.dataset.idx);
-      if (cb.checked) selectedIndices.add(idx);
-      else selectedIndices.delete(idx);
-      updateSelectionUI();
-    });
-
-    resultsEl.addEventListener("click", async (e) => {
-      const loadBtn = e.target.closest(".load-details-btn");
-      if (loadBtn) {
-        const match = currentMatches[Number(loadBtn.dataset.idx)];
-        if (match) {
-          statusEl.textContent = `"${match.matchedText}" ki details load ho rahi hain...`;
-          await renderFullDetailsCard(match);
-          statusEl.textContent = `"${match.matchedText}" ki details load ho gayi.`;
-        }
-        return;
-      }
-
-      const copyBtn = e.target.closest(".copy-btn");
-      if (copyBtn) {
-        const text = decodeURIComponent(copyBtn.dataset.copy);
-        await navigator.clipboard.writeText(text);
-        const old = copyBtn.textContent;
-        copyBtn.textContent = "Copied";
-        setTimeout(() => (copyBtn.textContent = old), 1200);
-      }
-    });
-
-    loadSelectedBtn.addEventListener("click", async () => {
-      const indices = [...selectedIndices].slice(0, 15);
-      loadedDetailsGrid.innerHTML = "";
-      statusEl.textContent = `${indices.length} selected records load ho rahe hain...`;
-      for (const idx of indices) {
-        const match = currentMatches[idx];
-        if (match) await renderFullDetailsCard(match);
-      }
-      statusEl.textContent = `${indices.length} full detail card(s) load ho gaye (max 15 ek saath).`;
-    });
-
-    exportSelectedPdfBtn.addEventListener("click", async () => {
-      const { PDFDocument } = PDFLib;
-      const outPdf = await PDFDocument.create();
-      const seen = new Set();
-      const bytesCache = new Map();
-      let copied = 0;
-
-      for (const idx of selectedIndices) {
-        const m = currentMatches[idx];
-        if (!m) continue;
-        const key = `${m.fileName}::${m.page}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-
-        const file = pdfFilesMap.get(m.fileName);
-        if (!file) continue;
-        if (!bytesCache.has(m.fileName)) {
-          bytesCache.set(m.fileName, await file.arrayBuffer());
-        }
-        try {
-          const srcPdf = await PDFDocument.load(bytesCache.get(m.fileName));
-          const [page] = await outPdf.copyPages(srcPdf, [m.page - 1]);
-          outPdf.addPage(page);
-          copied++;
-        } catch (err) {
-          console.warn("Skip page:", m, err);
-        }
-      }
-
-      const outBytes = await outPdf.save();
-      const blob = new Blob([outBytes], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `MrRजे_selected_${copied}_pages.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      statusEl.textContent = `Exported: ${copied} selected page(s) ki PDF taiyar.`;
-    });
-
-    exportSelectedTxtBtn.addEventListener("click", () => {
-      const lines = [...selectedIndices].map((idx, i) => {
-        const m = currentMatches[idx];
-        return `=== ${i + 1}. ${m.matchedText} (${m.fileName} | Page ${m.page}) ===\n${m.fullDetails}`;
-      });
-      const blob = new Blob([lines.join("\n\n")], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `MrRजे_full_details.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    hideLoadedBtn.addEventListener("click", () => loadedSection.classList.add("hidden"));
-    searchInput.addEventListener("input", e => renderResults(e.target.value.trim()));
-    fileFilter.addEventListener("change", () => renderResults(searchInput.value.trim()));
-
-    clearBtn.addEventListener("click", () => {
-      indexedPages = [];
-      loadedFiles = [];
-      pdfFilesMap.clear();
-      pdfDocCache.clear();
-      currentMatches = [];
-      selectedIndices.clear();
-      pdfInput.value = "";
-      fileLabelText.textContent = "No PDF selected";
-      searchInput.value = "";
-      searchInput.disabled = true;
-      selectAllBtn.disabled = true;
-      scanBar.classList.remove("done");
-      resultsEl.innerHTML = "";
-      loadedDetailsGrid.innerHTML = "";
-      loadedSection.classList.add("hidden");
-      updateSelectionUI();
-      updateFileUI();
-      statusEl.textContent = "Sab clear ho gaya. Nayi PDFs select karein.";
-    });
-  </script>
-</body>
-</html>
+        const candidates = pageObj.items.filter(it => searchMode === "epic" ? (EPIC_REGEX.test(it.str) && it.norm.includes(normQ)) : it.norm.includes(normQ || tokens
