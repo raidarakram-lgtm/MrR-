@@ -168,9 +168,12 @@
     }
     .scan-bar {
       height: 100%;
-      width: 35%;
+      width: 0;
       border-radius: 9999px;
       background: linear-gradient(90deg, #f59e0b, #fef08a, #38bdf8);
+    }
+    .scan-bar.busy {
+      width: 35%;
       animation: scanSlide 1.4s ease-in-out infinite;
     }
     .scan-bar.done {
@@ -316,7 +319,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <p id="status" class="text-xs text-slate-300">Shuru karne ke liye 15 ya usse zyada PDFs select karein.</p>
+        <p id="status" class="text-xs text-slate-300">Shuru karne ke liye PDF select karein (ek ya zyada).</p>
         <div class="flex flex-wrap gap-1.5">
           <button id="clearSelBtn" type="button" disabled
             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 disabled:opacity-40">
@@ -574,7 +577,10 @@
       fileLabelText.textContent = files.length === 1 ? files[0].name : `${files.length} files selected`;
       searchInput.disabled = true;
       scanBar.classList.remove("done");
+      scanBar.classList.add("busy");
+      pdfInput.disabled = true;
       resultsEl.innerHTML = "";
+      const failed = [];
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
@@ -584,7 +590,7 @@
 
         try {
           const buffer = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+          const pdf = await pdfjsLib.getDocument({ data: buffer.slice(0), isEvalSupported: false }).promise;
 
           pdfFilesMap.set(file.name, file);
           pdfDocCache.set(file.name, pdf);
@@ -617,16 +623,24 @@
           updateFileUI();
         } catch (err) {
           console.error(err);
-          statusEl.textContent = `"${file.name}" read nahi ho saki.`;
+          indexedPages = indexedPages.filter(pg => pg.fileName !== file.name);
+          pdfFilesMap.delete(file.name);
+          pdfDocCache.delete(file.name);
+          failed.push(file.name);
         }
       }
 
-      scanBar.classList.add("done");
+      scanBar.classList.remove("busy");
+      scanBar.classList.toggle("done", indexedPages.length > 0);
+      pdfInput.disabled = false;
+      pdfInput.value = "";
+      fileLabelText.textContent = loadedFiles.length ? `${loadedFiles.length} PDF loaded` : "No PDF selected";
       searchInput.disabled = indexedPages.length === 0;
       statusEl.textContent = `Taiyar hai! ${loadedFiles.length} PDFs, ${indexedPages.length} total pages indexed.`;
       renderResults(searchInput.value.trim());
       const empty = indexedPages.filter(p => !p.text).length;
       if (empty) statusEl.textContent += ` Dhyan dein: ${empty} page(s) mein text nahi mila (scanned ho sakte hain), ye search mein nahi aayenge.`;
+      if (failed.length) statusEl.textContent += ` Ye file(s) read nahi ho saki: ${failed.join(", ")}`;
     });
 
     function highlightTokens(text, tokens) {
